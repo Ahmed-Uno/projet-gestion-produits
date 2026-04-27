@@ -1,0 +1,1 @@
+"""FreshHub Django apps."""

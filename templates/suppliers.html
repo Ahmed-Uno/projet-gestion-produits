@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FreshHub | Fournisseurs{% endblock %}
+{% block body_page %}suppliers{% endblock %}
+{% block page_title %}Fournisseurs et Commandes{% endblock %}
+
+{% block content %}
+<section class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="glass-card stat-card">
+            <div class="stat-label">Total fournisseurs</div>
+            <div class="stat-value" id="supplierCount">0</div>
+            <div class="small text-muted">Partenaires actifs</div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card stat-card">
+            <div class="stat-label">Commandes ouvertes</div>
+            <div class="stat-value" id="openOrdersCount">0</div>
+            <div class="small text-muted">DRAFT, SENT, CONFIRMED</div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card stat-card">
+            <div class="stat-label">Entrepot utilise</div>
+            <div class="stat-value" id="supplierWarehouseName">-</div>
+            <div class="small text-muted">Entrepot principal unique</div>
+        </div>
+    </div>
+</section>
+
+<section class="glass-card card-section mb-4">
+    <div class="section-head flex-wrap">
+        <div>
+            <h3>Base fournisseurs</h3>
+            <p>Associez les produits aux partenaires et gerez vos commandes simplement.</p>
+        </div>
+        <div class="toolbar-group">
+            <button class="btn btn-success" id="openSupplierModal" type="button">Ajouter fournisseur</button>
+            <button class="btn btn-outline-success" id="openOrderModal" type="button">Creer commande</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle table-fresh">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Telephone</th>
+                    <th>Produits</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="supplierTableBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="glass-card card-section">
+    <div class="section-head">
+        <div>
+            <h3>Historique commandes</h3>
+            <p>Toutes les commandes utilisent automatiquement l'entrepot principal.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle table-fresh">
+            <thead>
+                <tr>
+                    <th>Commande</th>
+                    <th>Fournisseur</th>
+                    <th>Produit</th>
+                    <th>Quantite</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Email</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal fade" id="supplierModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-fresh">
+            <form id="supplierForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Fournisseur</h5>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <input type="hidden" name="id">
+                    <div class="col-12">
+                        <label class="form-label">Nom</label>
+                        <input class="form-control" name="name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Contact</label>
+                        <input class="form-control" name="contact_person">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Telephone</label>
+                        <input class="form-control" name="phone">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Adresse</label>
+                        <textarea class="form-control" rows="2" name="address"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Lead time (jours)</label>
+                        <input class="form-control" type="number" min="1" name="lead_time_days" value="3">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Annuler</button>
+                    <button class="btn btn-success" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-fresh">
+            <form id="orderForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Commande fournisseur</h5>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <input type="hidden" name="id">
+                    <div class="col-12">
+                        <div class="alert alert-success mb-0">La commande sera automatiquement rattachee a l'entrepot principal.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Fournisseur</label>
+                        <select class="form-select" name="supplier" id="orderSupplierSelect" required></select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Produit</label>
+                        <select class="form-select" name="product" id="orderProductSelect" required></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Quantite</label>
+                        <input class="form-control" type="number" step="0.01" min="0.01" name="quantity" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date de livraison prevue</label>
+                        <input class="form-control" type="date" name="expected_delivery">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Statut</label>
+                        <select class="form-select" name="status">
+                            <option value="DRAFT">DRAFT</option>
+                            <option value="SENT">SENT</option>
+                            <option value="CONFIRMED">CONFIRMED</option>
+                            <option value="RECEIVED">RECEIVED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" rows="3" name="notes"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Annuler</button>
+                    <button class="btn btn-success" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{% static 'js/suppliers.js' %}"></script>
+{% endblock %}

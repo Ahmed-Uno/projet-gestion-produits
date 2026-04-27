@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FreshHub | Dashboard{% endblock %}
+{% block body_page %}dashboard{% endblock %}
+{% block page_title %}Dashboard Executif{% endblock %}
+
+{% block content %}
+<section class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="glass-card stat-card">
+            <div class="stat-icon"><i class="bi bi-box2-heart"></i></div>
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value" id="totalProducts">0</div>
+            <div class="small text-muted">Catalogue actif</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="glass-card stat-card">
+            <div class="stat-icon warning"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value" id="lowStockCount">0</div>
+            <div class="small text-muted">Produits sous seuil</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="glass-card stat-card">
+            <div class="stat-icon danger"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-label">Expiring Soon</div>
+            <div class="stat-value" id="expiringSoonCount">0</div>
+            <div class="small text-muted">Lots a surveiller sous 72h</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="glass-card stat-card">
+            <div class="stat-icon info"><i class="bi bi-bell"></i></div>
+            <div class="stat-label">Valeur du stock</div>
+            <div class="stat-value" id="inventoryValue">0</div>
+            <div class="small text-muted" id="warehouseName">Entrepot principal</div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-xl-7">
+        <div class="glass-card card-section">
+            <div class="section-head">
+                <div>
+                    <h3>Stock par categorie</h3>
+                    <p>Vue immediate sur la repartition du stock alimentaire.</p>
+                </div>
+            </div>
+            <canvas id="categoryChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="glass-card card-section">
+            <div class="section-head">
+                <div>
+                    <h3>Alertes recentes</h3>
+                    <p>Expiration, stock faible et rapports generes.</p>
+                </div>
+            </div>
+            <div id="recentAlerts" class="timeline-list"></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="glass-card card-section">
+            <div class="section-head">
+                <div>
+                    <h3>Evolution du stock</h3>
+                    <p>Entrees, consommations FIFO et ajustements recents.</p>
+                </div>
+            </div>
+            <canvas id="evolutionChart" height="120"></canvas>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: Arial, sans-serif; color: #1f2933;">
+    <h2 style="color: #2ecc71;">FreshHub - Bon de commande</h2>
+    <p>Bonjour {{ supplier.contact_person|default:supplier.name }},</p>
+    <p>
+        Merci de preparer une commande pour le produit <strong>{{ product.name }}</strong>.
+    </p>
+    <ul>
+        <li>Quantite: {{ order.quantity }} {{ product.unit }}</li>
+        <li>Entrepot destinataire: {{ warehouse.name }}</li>
+        <li>Date previsionnelle: {{ order.expected_delivery|default:"a confirmer" }}</li>
+        <li>Reference commande: {{ order.order_number }}</li>
+    </ul>
+    <p>Merci pour votre collaboration.</p>
+    <p>L'equipe FreshHub</p>
+</body>
+</html>

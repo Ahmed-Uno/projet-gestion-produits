@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 
 def login_view(request):
@@ -6,7 +6,7 @@ def login_view(request):
 
 
 def register_view(request):
-    return render(request, "auth/register.html")
+    return redirect("login")
 
 
 def dashboard_view(request):

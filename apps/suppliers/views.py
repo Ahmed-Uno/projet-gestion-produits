@@ -1,4 +1,5 @@
-from rest_framework import permissions, response, status, viewsets
+from django.db import transaction
+from rest_framework import permissions, response, serializers, status, viewsets
 from rest_framework.decorators import action
 
 from apps.common.permissions import IsAuthenticatedAndActive
@@ -6,7 +7,7 @@ from apps.inventory.models import Warehouse
 
 from .models import Order, Supplier
 from .serializers import OrderSerializer, SupplierSerializer
-from .services import queue_order_email
+from .services import OrderEmailDeliveryError, queue_order_email
 
 
 class SupplierViewSet(viewsets.ModelViewSet):
@@ -27,12 +28,27 @@ class OrderViewSet(viewsets.ModelViewSet):
     ordering_fields = ("created_at", "expected_delivery", "status")
     pagination_class = None
 
-    def perform_create(self, serializer):
-        order = serializer.save(
-            ordered_by=self.request.user,
-            warehouse=Warehouse.get_main_warehouse(),
-        )
-        queue_order_email(order)
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            with transaction.atomic():
+                order = serializer.save(
+                    ordered_by=request.user,
+                    warehouse=Warehouse.get_main_warehouse(),
+                )
+                delivery_details = queue_order_email(order)
+        except OrderEmailDeliveryError as exc:
+            raise serializers.ValidationError({"email": str(exc)})
+
+        response_serializer = self.get_serializer(order)
+        headers = self.get_success_headers(response_serializer.data)
+        payload = dict(response_serializer.data)
+        payload["email_delivery_mode"] = delivery_details["delivery_mode"]
+        if delivery_details.get("mailto_url"):
+            payload["mailto_url"] = delivery_details["mailto_url"]
+        return response.Response(payload, status=status.HTTP_201_CREATED, headers=headers)
 
     def perform_update(self, serializer):
         serializer.save(warehouse=Warehouse.get_main_warehouse())
@@ -40,8 +56,17 @@ class OrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="send-email")
     def send_email(self, request, pk=None):
         order = self.get_object()
-        queue_order_email(order)
+        try:
+            delivery_details = queue_order_email(order)
+        except OrderEmailDeliveryError as exc:
+            raise serializers.ValidationError({"email": str(exc)})
+        payload = {
+            "detail": "Order email processed successfully.",
+            "delivery_mode": delivery_details["delivery_mode"],
+        }
+        if delivery_details.get("mailto_url"):
+            payload["mailto_url"] = delivery_details["mailto_url"]
         return response.Response(
-            {"detail": "Order email queued successfully."},
-            status=status.HTTP_202_ACCEPTED,
+            payload,
+            status=status.HTTP_202_ACCEPTED if delivery_details["delivery_mode"] == "async" else status.HTTP_200_OK,
         )

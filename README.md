@@ -47,7 +47,6 @@ Stock consumption is still strict FIFO:
 ## Main pages
 
 - `/login/`: login
-- `/register/`: registration
 - `/`: dashboard
 - `/products/`: products and lots CRUD
 - `/suppliers/`: suppliers and orders CRUD
@@ -103,6 +102,22 @@ Open:
 
 Celery and Redis are still supported for automated alerts and scheduled reporting, but they are optional for a first local run.
 
+Supplier order emails now open in your default mail client by default:
+
+- `ORDER_EMAIL_DELIVERY_MODE=mailto`
+- when a supplier order is created, FreshHub prepares the email and opens a draft in your mail client
+- the order remains stored in FreshHub, and an in-app notification is also created
+
+If you want to switch supplier order emails back to direct SMTP sending later:
+
+- set `ORDER_EMAIL_DELIVERY_MODE=sync`
+- keep the SMTP variables in `.env`
+
+If you want to switch supplier order emails to Celery later:
+
+- set `ORDER_EMAIL_DELIVERY_MODE=async`
+- start the Celery worker before creating supplier orders
+
 If you want the async features later:
 
 ```powershell
@@ -155,3 +170,4 @@ python manage.py test
 - If you want to switch back to MySQL later, change `DB_ENGINE` in `.env`.
 - If you switch to MySQL later, install the adapter separately with `pip install mysqlclient`.
 - For the simplest demo mode, keep SQLite and the console email backend.
+- For real supplier emails, replace the console email backend in `.env` with your SMTP configuration.
